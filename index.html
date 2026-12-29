@@ -1,32 +1,59 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Для тебя</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#ddd;font-family:Georgia,serif}
-canvas{display:block;width:100vw;height:100vh}
-#caption{position:fixed;top:43%;left:0;width:100%;text-align:center;color:#aaa;font-size:13px;letter-spacing:1px;opacity:.8;pointer-events:none}
-#hint{position:fixed;bottom:22px;width:100%;text-align:center;color:#555;font:11px Arial;opacity:.7}
-</style></head><body>
-<canvas id="c"></canvas><div id="caption">для тебя!</div><div id="hint"></div>
+  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Georgia,serif}
+  canvas{display:block;width:100vw;height:100vh}
+  #caption{position:fixed;top:43%;left:0;width:100%;text-align:center;color:#aaa;font-size:13px;letter-spacing:1px;opacity:.8;pointer-events:none}
+  #hint{position:fixed;bottom:22px;width:100%;text-align:center;color:#555;font:11px Arial;opacity:.7;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="caption">для тебя!</div>
+<div id="hint">коснитесь экрана</div>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d');let W,H,dpr,particles=[],start=performance.now();
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makeRose()}
-function makeRose(){
- const off=document.createElement('canvas'),ow=360,oh=360;off.width=ow;off.height=oh;const g=off.getContext('2d');
- // Layered rose silhouette: overlapping petals, then a short stem and leaves.
- function petal(x,y,rx,ry,rot,color){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=color;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.fill();g.restore()}
- const pink=['#ff1760','#e90050','#ff477e','#a90043','#ff6b91','#d91558'];
- petal(180,157,83,78,0,'#9b063f');
- for(let i=0;i<9;i++){let a=i*Math.PI*2/9;petal(180+Math.cos(a)*53,150+Math.sin(a)*48,43,61,a+Math.PI/2,pink[i%pink.length])}
- for(let i=0;i<7;i++){let a=i*Math.PI*2/7;petal(180+Math.cos(a)*27,145+Math.sin(a)*24,28,40,a+Math.PI/2,pink[(i+2)%pink.length])}
- petal(180,145,27,34,0,'#ff477e');petal(184,143,12,24,.7,'#a90043');
- g.strokeStyle='#4b9b57';g.lineWidth=8;g.beginPath();g.moveTo(180,214);g.quadraticCurveTo(180,265,185,305);g.stroke();
- g.fillStyle='#267b48';g.beginPath();g.ellipse(151,259,34,12,-.5,0,Math.PI*2);g.fill();g.beginPath();g.ellipse(208,278,34,12,.5,0,Math.PI*2);g.fill();
- const data=g.getImageData(0,0,ow,oh).data,pts=[];
- for(let y=0;y<oh;y+=4)for(let x=0;x<ow;x+=4){let k=(y*ow+x)*4;if(data[k+3]>100)pts.push({x,y,col:`rgb(${data[k]},${data[k+1]},${data[k+2]})`})}
- const scale=Math.min(W*.78/ow,H*.53/oh),ox=(W-ow*scale)/2,oy=H*.49-oh*scale/2;
- particles=pts.map((p,i)=>{let tx=ox+p.x*scale,ty=oy+p.y*scale;let a=Math.random()*Math.PI*2,r=Math.max(W,H)*(.25+Math.random()*.6);return {tx,ty,x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,col:p.col,ch:['·','*','+','░','▒','▓','/','\\'][i%8],delay:Math.random()*1800,vx:(Math.random()-.5)*1.5,vy:(Math.random()-.5)*1.5}});start=performance.now()
-}
-function draw(now){ctx.clearRect(0,0,W,H);let t=now-start;for(let p of particles){let q=Math.max(0,Math.min(1,(t-p.delay)/3000));q=q*q*(3-2*q);let disperse=Math.max(0,Math.min(1,(t-10500)/2600));let x=p.x+(p.tx-p.x)*q,y=p.y+(p.ty-p.y)*q;x+=p.vx*disperse*170;y+=p.vy*disperse*170;ctx.globalAlpha=(1-disperse*.9)*(.45+.55*q);ctx.fillStyle=p.col;ctx.font='10px monospace';ctx.fillText(p.ch,x,y)}ctx.globalAlpha=1;if(t>15000){ctx.globalAlpha=Math.max(0,1-(t-15000)/1800);ctx.fillStyle='#aaa';ctx.font='13px Georgia';ctx.textAlign='center';ctx.fillText('для тебя!',W/2,H*.43);ctx.globalAlpha=1}if(t>19000){start=now;makeRose()}requestAnimationFrame(draw)}
-addEventListener('resize',resize);resize();requestAnimationFrame(draw);
-</script></body></html>
+  const c=document.getElementById('c'),ctx=c.getContext('2d');
+  let resize=()=>{dpr=Math.min(devicePixelRatio||1,2);w=innerWidth*dpr;h=innerHeight*dpr;c.width=w;c.height=h};
+  resize();window.addEventListener('resize',resize);
+  const off=document.createElement('canvas'),ow=360,oh=360;off.width=ow;off.height=oh;
+  function makeRose(){
+    const g=off.getContext('2d');g.save();g.translate(ow/2,oh/2);
+    const pink=['#ff1760','#e90050','#ff477e','#a90043','#ff6b91','#180,157,83,78,0','#9b063f'];
+    for(let i=0;i<9;i++){let a=i*Math.PI*2/9;petal(180+Math.cos(a)*20,180+Math.sin(a)*20,a+Math.PI/2,pink[i%pink.length])}
+    for(let i=0;i<7;i++){let a=i*Math.PI*2/7;petal(180,180,a,'#e90050')}
+    petal(180,145,27,34,0,'#ff477e');petal(184,143,15,20,0.5,'#a90043');
+    g.strokeStyle='#4b9b57';g.lineWidth=8;g.beginPath();g.moveTo(180,360);g.quadraticCurveTo(100,260,180,180);g.stroke();
+    g.fillStyle='#267b48';g.beginPath();g.ellipse(150,220,15,40,-Math.PI/4,0,Math.PI*2);g.fill();
+    const data=g.getImageData(0,0,ow,oh).data,pts=[];
+    for(let y=0;y<oh;y+=4){for(let x=0;x<ow;x+=4){if(data[(y*ow+x)*4+3]>128)pts.push({x:x-ow/2,y:y-oh/2})}}
+    const scale=Math.min(W*.78/ow,H*.55/oh);
+    particles=pts.map((p,i)=>{let tx=p.x*scale,ty=p.y*scale;return{x:tx+Math.cos(i)*80,y:ty+Math.sin(i)*80,tx,ty,col:pink[i%pink.length]}});
+  }
+  let particles=[];
+  function draw(now){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    ctx.filter='blur(12px)';
+    particles.forEach(p=>{
+      p.x+=(p.tx-p.x)*0.08;p.y+=(p.ty-p.y)*0.08;
+      ctx.fillStyle=p.col;ctx.globalAlpha=0.6;
+      ctx.beginPath();ctx.arc(W/2+p.x,H/2+p.y,5,0,Math.PI*2);ctx.fill();
+    });
+    ctx.filter='blur(0px)';
+    ctx.globalAlpha=1;
+    particles.forEach(p=>{
+      ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.arc(W/2+p.x,H/2+p.y,1.5,0,Math.PI*2);ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  makeRose();
+  requestAnimationFrame(draw);
+  window.addEventListener('pointerdown',()=>document.getElementById('caption').style.opacity=1);
+</script>
+</body>
+</html>
