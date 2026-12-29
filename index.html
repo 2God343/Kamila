@@ -1,59 +1,51 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Для тебя</title>
+<title>Rose</title>
 <style>
-  *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Georgia,serif}
-  canvas{display:block;width:100vw;height:100vh}
-  #caption{position:fixed;top:43%;left:0;width:100%;text-align:center;color:#aaa;font-size:13px;letter-spacing:1px;opacity:.8;pointer-events:none}
-  #hint{position:fixed;bottom:22px;width:100%;text-align:center;color:#555;font:11px Arial;opacity:.7;pointer-events:none}
+body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; width: 100vw; height: 100vh; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="caption">для тебя!</div>
-<div id="hint">коснитесь экрана</div>
+<canvas id="canvas"></canvas>
 <script>
-  const c=document.getElementById('c'),ctx=c.getContext('2d');
-  let resize=()=>{dpr=Math.min(devicePixelRatio||1,2);w=innerWidth*dpr;h=innerHeight*dpr;c.width=w;c.height=h};
-  resize();window.addEventListener('resize',resize);
-  const off=document.createElement('canvas'),ow=360,oh=360;off.width=ow;off.height=oh;
-  function makeRose(){
-    const g=off.getContext('2d');g.save();g.translate(ow/2,oh/2);
-    const pink=['#ff1760','#e90050','#ff477e','#a90043','#ff6b91','#180,157,83,78,0','#9b063f'];
-    for(let i=0;i<9;i++){let a=i*Math.PI*2/9;petal(180+Math.cos(a)*20,180+Math.sin(a)*20,a+Math.PI/2,pink[i%pink.length])}
-    for(let i=0;i<7;i++){let a=i*Math.PI*2/7;petal(180,180,a,'#e90050')}
-    petal(180,145,27,34,0,'#ff477e');petal(184,143,15,20,0.5,'#a90043');
-    g.strokeStyle='#4b9b57';g.lineWidth=8;g.beginPath();g.moveTo(180,360);g.quadraticCurveTo(100,260,180,180);g.stroke();
-    g.fillStyle='#267b48';g.beginPath();g.ellipse(150,220,15,40,-Math.PI/4,0,Math.PI*2);g.fill();
-    const data=g.getImageData(0,0,ow,oh).data,pts=[];
-    for(let y=0;y<oh;y+=4){for(let x=0;x<ow;x+=4){if(data[(y*ow+x)*4+3]>128)pts.push({x:x-ow/2,y:y-oh/2})}}
-    const scale=Math.min(W*.78/ow,H*.55/oh);
-    particles=pts.map((p,i)=>{let tx=p.x*scale,ty=p.y*scale;return{x:tx+Math.cos(i)*80,y:ty+Math.sin(i)*80,tx,ty,col:pink[i%pink.length]}});
-  }
-  let particles=[];
-  function draw(now){
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-    ctx.filter='blur(12px)';
-    particles.forEach(p=>{
-      p.x+=(p.tx-p.x)*0.08;p.y+=(p.ty-p.y)*0.08;
-      ctx.fillStyle=p.col;ctx.globalAlpha=0.6;
-      ctx.beginPath();ctx.arc(W/2+p.x,H/2+p.y,5,0,Math.PI*2);ctx.fill();
-    });
-    ctx.filter='blur(0px)';
-    ctx.globalAlpha=1;
-    particles.forEach(p=>{
-      ctx.fillStyle='#fff';
-      ctx.beginPath();ctx.arc(W/2+p.x,H/2+p.y,1.5,0,Math.PI*2);ctx.fill();
-    });
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+function draw() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    ctx.fillRect(0, 0, w, h);
+    
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.strokeStyle = '#ff2050';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    
+    const time = Date.now() * 0.002;
+    for (let i = 0; i < 800; i++) {
+        const theta = i * 0.1;
+        const r = 40 * Math.sin(theta * 6);
+        const x = r * Math.cos(theta + time);
+        const y = r * Math.sin(theta + time);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
     requestAnimationFrame(draw);
-  }
-  makeRose();
-  requestAnimationFrame(draw);
-  window.addEventListener('pointerdown',()=>document.getElementById('caption').style.opacity=1);
+}
+
+window.addEventListener('resize', () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+});
+
+draw();
 </script>
 </body>
 </html>
