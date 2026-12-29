@@ -1,51 +1,120 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-<meta charset="utf-8">
-<title>Rose</title>
+<meta charset="UTF-8">
 <style>
-body { margin: 0; background: #000; overflow: hidden; }
-canvas { display: block; width: 100vw; height: 100vh; }
+  body {
+    margin: 0;
+    background: #000;
+    overflow: hidden;
+    color: #fff;
+    font-family: sans-serif;
+  }
+  canvas {
+    display: block;
+  }
+  #caption {
+    position: fixed;
+    top: 30%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px #ff3366;
+    pointer-events: none;
+    opacity: 0;
+    animation: fadeIn 2s forwards;
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
 </style>
 </head>
 <body>
+<div id="caption">для тебя!</div>
 <canvas id="canvas"></canvas>
 <script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-let w = canvas.width = window.innerWidth;
-let h = canvas.height = window.innerHeight;
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
 
-function draw() {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-    ctx.fillRect(0, 0, w, h);
-    
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.strokeStyle = '#ff2050';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    
-    const time = Date.now() * 0.002;
-    for (let i = 0; i < 800; i++) {
-        const theta = i * 0.1;
-        const r = 40 * Math.sin(theta * 6);
-        const x = r * Math.cos(theta + time);
-        const y = r * Math.sin(theta + time);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-    requestAnimationFrame(draw);
-}
+  let w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
 
-window.addEventListener('resize', () => {
+  window.addEventListener('resize', () => {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-});
+  });
 
-draw();
+  const chars = '*♥+kamila*';
+  const particles = [];
+
+  // Генерируем целевые точки в форме розы
+  const targetPoints = [];
+  for (let angle = 0; angle < Math.PI * 18; angle += 0.05) {
+    let r = 12 * Math.sqrt(angle * 10);
+    let x = w / 2 + r * Math.cos(angle);
+    let y = h / 2 + r * Math.sin(angle);
+    
+    if (Math.random() > 0.2) {
+      targetPoints.push({
+        x: x + (Math.random() - 0.5) * 40,
+        y: y + (Math.random() - 0.5) * 40,
+        char: chars[Math.floor(Math.random() * chars.length)],
+        fontSize: Math.random() * 12 + 10,
+        delay: Math.random() * 2 // задержка старта для плавности
+      });
+    }
+  }
+
+  // Инициализируем частицы, которые летят из центра или случайно
+  targetPoints.forEach((pt, index) => {
+    particles.push({
+      x: w / 2 + (Math.random() - 0.5) * 100, // старт из центра
+      y: h / 2 + (Math.random() - 0.5) * 100,
+      tx: pt.x,
+      ty: pt.y,
+      char: pt.char,
+      fontSize: pt.fontSize,
+      delay: pt.delay,
+      progress: 0,
+      speed: 0.02 + Math.random() * 0.02
+    });
+  });
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+    ctx.fillRect(0, 0, w, h);
+
+    particles.forEach((p, idx) => {
+      // Задержка перед началом движения
+      if (p.delay > 0) {
+        p.delay -= 0.02;
+        return;
+      }
+
+      // Плавное движение к цели (lerp)
+      if (p.progress < 1) {
+        p.progress += p.speed;
+        p.x += (p.tx - p.x) * 0.05;
+        p.y += (p.ty - p.y) * 0.05;
+      } else {
+        // Эффект легкого дыхания/дрожания после сборки
+        p.x = p.tx + Math.sin(Date.now() * 0.003 + idx) * 3;
+        p.y = p.ty + Math.cos(Date.now() * 0.003 + idx) * 3;
+      }
+
+      ctx.font = `${p.fontSize}px monospace`;
+      ctx.fillStyle = `#ff3366`;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#ff3366';
+      ctx.fillText(p.char, p.x, p.y);
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
 </script>
 </body>
 </html>
